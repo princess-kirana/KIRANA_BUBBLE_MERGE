@@ -15,8 +15,9 @@ img{width:min(62vw,250px);border-radius:28px;margin:auto}
 @keyframes pop{from{transform:scale(.4)}}@keyframes hint{to{transform:scale(1.18);filter:brightness(1.5)}}
 .crystal .b{opacity:.88;border:2px solid #fff}.diamond .b{border-radius:28%;border:2px solid #dff}.wooden .b{filter:sepia(.7)}.iron .b{filter:grayscale(.8)}.gold .b{filter:sepia(1) saturate(3)}.neon .b{box-shadow:0 0 12px 3px hsl(var(--h) 100% 65%)}.rainbow .b{background:conic-gradient(red,orange,#dd0,green,blue,violet,red)}.galaxy .b{background:radial-gradient(circle at 30% 30%,#fff 0 4%,hsl(var(--h) 70% 45%) 20%,#120733)}.candy .b{background:repeating-linear-gradient(45deg,hsl(var(--h) 90% 60%) 0 9px,hsl(var(--h) 90% 75%) 9px 18px)}
 .b.r{background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)!important}
-#toast{position:fixed;top:40%;left:50%;translate:-50%;background:#2a1260ee;padding:12px 20px;border-radius:16px;font-weight:800;display:none;width:max-content;max-width:90%;z-index:2}
+#toast{position:fixed;top:40%;left:50%;translate:-50%;background:#2a1260ee;padding:12px 20px;border-radius:16px;font-weight:800;display:none;width:max-content;max-width:90%;z-index:2;pointer-events:none}
 @media(orientation:landscape) and (max-height:600px){#app{max-width:none}#app.game{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}}
+input,textarea{font-size:16px;border-radius:12px;border:0;padding:10px;width:100%;user-select:text}.md{position:fixed;inset:0;background:#160940ee;display:flex;overflow:auto;padding:20px;z-index:1}.md>.col{margin:auto;max-width:400px}#app>*{flex-shrink:0;animation:in .2s}@keyframes in{from{opacity:0}}
 </style></head><body><div id="app"></div><div id="toast"></div>
 <script>
 const IMG=document.querySelector('link[rel=icon]').href,C=5,R=7,KEY='kbm1',WA='';/* isi nomor WhatsApp, mis. 628123456789 */
@@ -51,7 +52,7 @@ const sfx=(...f)=>D.sfx&&f.forEach((x,i)=>setTimeout(()=>tone(x),i*80));
 function music(){clearInterval(mus);let i=0;if(D.music)mus=setInterval(()=>document.hidden||tone([262,330,392,330,294,349,440,349][i++%8],.5,.03),550)}
 function skin(){document.body.style.setProperty('--bg',`linear-gradient(${BG[D.bg][1]})`)}
 function view(h,c=''){const a=$('#app');a.className=c;a.innerHTML=h}
-const btn=(t,f)=>`<button onclick="${f}">${t}</button>`,back=()=>btn('🏠 Menu','menu()');
+const btn=(t,f)=>`<button onclick="${f.replace(/"/g,'&quot;')}">${t}</button>`,back=()=>btn('🏠 Menu','menu()');
 function menu(){G=null;skin();view(`<img src="${IMG}" alt="Kirana Bubble Merge"><div class="card">🪙 ${D.coins}  🏅 ${D.medals}  🏆 ${D.trophy}  🔥 ${D.streak} hari</div>
 <div class="col">${btn('▶ PLAY','start("classic")')}${btn('⭐ LEVEL','levels()')}${btn('📅 DAILY CHALLENGE','daily()')}<div class="row">${btn('∞ Endless','start("endless")')}${btn('⏱ Time Attack','start("time")')}</div><div class="row">${btn('🎨 Collection','shop()')}${btn('🛒 Shop','shop()')}${btn('🏆 Achievement','achieve()')}${btn('⚙️ Settings','settings()')}</div></div>`)}
 function levels(page=(D.level-1)/30|0){view(`<h2>Level 1–300</h2><div class="row">${Array.from({length:30},(_,k)=>{const n=page*30+k+1;return n>D.level?btn('🔒 '+n,"toast('Selesaikan level sebelumnya')"):btn(n+' '+'★'.repeat(D.stars[n]||0),`start("level",${n})`)}).join('')}</div><div class="row">${page?btn('◀',`levels(${page-1})`):''}${page<9?btn('▶',`levels(${page+1})`):''}${back()}</div>`)}
@@ -121,9 +122,63 @@ function boot(){try{D=restore(localStorage.getItem(KEY))}catch(e){D=copy(DEF)}
  eco();menu();music();
  if(D.login!=today()){const y=new Date(Date.now()-864e5).toLocaleDateString('sv');D.streak=D.login==y?D.streak+1:1;D.login=today();const c=20+Math.min(D.streak,7)*10;D.coins+=c;save();menu();modal(`Hadiah harian: +${c} 🪙 (streak ${D.streak})`)}
  setInterval(()=>{if(G&&G.mode=='time'&&!G.over&&!G.pause&&!document.hidden){G.time--;hud();if(G.time<=0){drag=0;end('Waktu habis ⏱')}}},1000);
- addEventListener('resize',()=>{if(G&&!G.over){draw()}});
+ addEventListener('resize',onSize);
  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
  const l=document.createElement('link');l.rel='manifest';const u=new URL('.',location.href).href;l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'Kirana Bubble Merge',short_name:'Kirana Merge',start_url:u,scope:u,display:'standalone',background_color:'#5b3fd6',theme_color:'#5b3fd6',icons:[{src:document.querySelector('link[rel=icon]').href,sizes:'512x512',type:'image/jpeg'}]}));document.head.append(l)}
+/* ===== V2 ===== */
+const VER=2,WAN='6285604987866',$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+Object.assign(DEF,{notes:[],greet:['Semangat!','Kamu hebat!','Kamu pintar!','Ayo, pasti bisa!'].map(t=>({t,a:''})),en:0,quiz:0});
+/* petunjuk dibatasi agar tidak membekukan HP */
+best=function(g){let top=[],n=0;for(let s=0;s<C*R&&top.length<7;s++){let lim=n+900;const go=p=>{if(++n>lim)return;if(p.length>1&&chainVal(g,p)&&p.length>top.length)top=p.slice();if(p.length<7)for(let i=0;i<C*R;i++)if(top.length<7&&canAdd(g,p,i))go([...p,i])};go([s])}return top};
+/* gabung berantai: angka baru menyatu dengan tetangga yang sama */
+function cascade(g,at,rnd){let n=0;while(n<5){const j=g.findIndex((v,i)=>v===g[at]&&adj(at,i));if(j<0)break;const m=merge(g,[j,at],rnd),x=at%C;let y=at/C|0;if(j%C==x&&(j/C|0)>y)y++;g=m.grid;at=y*C+x;n++}return{g,n}}
+const after1=after;
+after=function(){if(G.last!=null){const c=cascade(G.g,G.last,spawn);G.last=null;if(c.n){G.g=c.g;const p=c.n*10;G.score+=p;D.st.merge+=c.n;D.st.max=Math.max(D.st.max,...G.g);toast(`Berantai ×${c.n}! +${p}`)}}
+ if(!best(G.g).length&&!G.free){G.free=1;G.g=shuffle(G.g);toast('Buntu, diacak gratis 1×')}after1()};
+const move1=move;
+move=function(){const n=path.length;if(n>1){G.last=path[n-1]}move1();if(n>=4)greet()};
+function greet(){const l=D.greet;if(!l.length)return;const s=l[Math.random()*l.length|0];toast('👧 '+s.t);if(s.a&&D.sfx)new Audio(s.a).play().catch(()=>{})}
+/* wajah Kirana: senang, kaget, pikir, pesta */
+function face(m){const e={senang:['M38 66q12 14 24 0',4],kaget:['M44 68a6 8 0 1 0 12 0a6 8 0 1 0-12 0',7],pikir:['M42 70l16-4',4],pesta:['M36 64q14 22 28 0z',5]}[m];return`<svg viewBox="0 0 100 100" width="110" style="margin:auto"><circle cx="50" cy="50" r="48" fill="#ff6fb5"/><circle cx="50" cy="55" r="31" fill="#ffd9bd"/><circle cx="38" cy="50" r="${e[1]}" fill="#4a2510"/><circle cx="62" cy="50" r="${e[1]}" fill="#4a2510"/><path d="${e[0]}" fill="#c43b56" stroke="#c43b56" stroke-width="3"/><circle cx="78" cy="22" r="9" fill="#fff"/><circle cx="78" cy="22" r="4" fill="#fc0"/></svg>`}
+/* modal di body agar tidak hilang saat layar digambar ulang */
+modal=function(t,x=''){$$('.md').forEach(e=>e.remove());const d=document.createElement('div');d.className='md';const m=/menang|selesai/.test(t)?'pesta':/habis|buntu/.test(t)?'kaget':/Dijeda/.test(t)?'pikir':'senang';d.innerHTML=`<div class="col">${face(m)}<h3>${t}</h3>${x}<button>Lanjut</button></div>`;d.onclick=e=>{if(e.target.tagName=='BUTTON'){d.remove();if(G){G.pause=0;if(G.over)menu()}}};document.body.append(d)};
+let lw=innerWidth,lh=innerHeight;
+function onSize(){if(G&&!G.over&&!drag&&(innerWidth!=lw||Math.abs(innerHeight-lh)>120)){lw=innerWidth;lh=innerHeight;draw()}}
+/* menu */
+const menu1=menu;
+menu=function(){$$('.md').forEach(e=>e.remove());menu1();$('#app .col').insertAdjacentHTML('beforeend',`<div class="row">${btn('🧮 Kuis Matematika','quizMenu()')}${btn('📝 Catatan Kirana','notes()')}${btn('👧 Sapaan','greets()')}${btn('☁️ GitHub Gist','gist()')}${btn('ℹ️ Info','info()')}</div><small>Versi ${VER}</small>`)};
+shop=function(tab='shop'){const t=(n,use,own,pr,f)=>btn(`${n} ${use?'✔':own?'':'🪙'+pr}`,f);view(`<h2>${tab=='shop'?'Toko':'Koleksi'} · 🪙 ${D.coins}</h2><div class="row">${tab=='shop'?Object.entries(BOOST).map(([k,b])=>btn(`${b[0]} ${b[1]} (${D.inv[k]}) 🪙${b[2]}`,`buy('inv','${k}')`)).join(''):THEMES.map((n,i)=>t(n,D.theme==n,D.themes.includes(n),i*100,`buy('theme',${i})`)).join('')+'<h3 style="width:100%">Latar</h3>'+BG.map((b,i)=>t(b[0],D.bg==i,D.bgs.includes(i),i*80,`buy('bg',${i})`)).join('')}</div>${back()}`)};
+buy=function(type,i){if(type=='inv'){if(D.coins<BOOST[i][2])return toast('Koin kurang');D.coins-=BOOST[i][2];D.inv[i]++;save();return shop()}const own=type=='theme'?D.themes:D.bgs,id=type=='theme'?THEMES[i]:i,pr=i*(type=='theme'?100:80);if(!own.includes(id)){if(D.coins<pr)return toast('Koin kurang');D.coins-=pr;own.push(id)}D[type]=id;save();skin();shop('col')};
+/* catatan */
+function notes(){view(`<h2>📝 Catatan Kirana</h2><textarea id="nt" rows="3" placeholder="Tulis catatan..."></textarea>${btn('Simpan catatan','addNote()')}${D.notes.map((n,i)=>`<div class="card" style="white-space:pre-wrap">${esc(n)}<br>${btn('✏️ Edit',`editNote(${i})`)} ${btn('🗑',`D.notes.splice(${i},1);save();notes()`)}</div>`).join('')}${back()}`)}
+function addNote(){const v=$('#nt').value.trim();if(!v)return toast('Catatan masih kosong');D.notes.unshift(v);save();notes()}
+function editNote(i){const v=D.notes.splice(i,1)[0];notes();$('#nt').value=v}
+/* sapaan + rekaman */
+let rec;
+function greets(){view(`<h2>👧 Sapaan Kirana</h2>${D.greet.map((s,i)=>`<div class="card"><input value="${esc(s.t)}" onchange="D.greet[${i}].t=this.value;save()"><div class="row">${btn('🎙 Rekam',`record(${i},this)`)}${btn('▶',`D.greet[${i}].a?new Audio(D.greet[${i}].a).play():toast('Belum ada rekaman')`)}${btn('🗑',`D.greet.splice(${i},1);save();greets()`)}</div></div>`).join('')}${btn('+ Tambah sapaan',"D.greet.push({t:'Sapaan baru',a:''});save();greets()")}${back()}`)}
+async function record(i,b){if(rec?.state=='recording')return rec.stop();try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),part=[],item=D.greet[i];rec=new MediaRecorder(s,{audioBitsPerSecond:24000});rec.ondataavailable=e=>part.push(e.data);rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());const f=new FileReader();f.onload=()=>{item.a=f.result;save();toast('Rekaman tersimpan')};f.readAsDataURL(new Blob(part,{type:rec.mimeType}));b.textContent='🎙 Rekam'};rec.start();b.textContent='⏹ Stop';const r=rec;setTimeout(()=>r.state=='recording'&&r.stop(),5000)}catch(e){toast('Mikrofon perlu izin dan alamat https')}}
+/* kuis */
+let Q;
+function quizMenu(){view(`<h2>🧮 Kuis Matematika Kirana</h2><p>10 soal. Benar +5 koin. Skor terbaik: ${D.quiz}/10</p>${['Mudah','Sedang','Sulit'].map((n,i)=>btn(n,`Q={lv:${i},n:0,ok:0};ask()`)).join('')}${back()}`)}
+function makeQ(lv,r=Math.random){const R1=m=>1+(r()*m|0),op=['+','-','×','÷'][r()*(lv?4:2)|0];let a=R1([10,50,200][lv]),b=R1([10,30,100][lv]),ans;if(op=='×'){a=R1(lv*10);b=R1(12);ans=a*b}else if(op=='÷'){b=1+R1(lv*6);ans=R1(lv*10);a=b*ans}else{if(op=='-'&&b>a)[a,b]=[b,a];ans=op=='+'?a+b:a-b}return{t:`${a} ${op} ${b}`,ans}}
+function ask(){if(Q.n==10){D.quiz=Math.max(D.quiz,Q.ok);save();quizMenu();return modal(`Kuis selesai! Benar ${Q.ok}/10`)}const q=Q.q=makeQ(Q.lv);const o=new Set([q.ans]);while(o.size<4)o.add(Math.abs(q.ans+(Math.random()*19|0)-9));view(`<h3>Soal ${Q.n+1}/10</h3><div class="card" style="font-size:42px">${q.t} = ?</div>${shuffle([...o]).map(v=>btn(v,`answer(${v})`)).join('')}${back()}`)}
+function answer(v){const ok=v==Q.q.ans;if(ok){Q.ok++;D.coins+=5;greet();sfx(523,784)}else{toast('Belum tepat, jawabannya '+Q.q.ans);sfx(200)}Q.n++;save();ask()}
+/* gist */
+const TK='kbm_token',GI='kbm_gist';
+function gist(){view(`<h2>☁️ Sinkron GitHub Gist</h2><p class="card">Buat token di GitHub dengan izin <b>gist</b> saja. Token hanya disimpan di perangkat ini. Secret gist tetap bisa dibuka siapa pun yang punya tautannya, termasuk catatan dan rekaman.</p><input id="tk" type="password" placeholder="Token GitHub" value="${esc(localStorage.getItem(TK)||'')}"><input id="gi" placeholder="ID Gist (kosongkan bila baru)" value="${esc(localStorage.getItem(GI)||'')}">${btn('⬆️ Unggah','push()')}${btn('⬇️ Unduh','pull()')}${btn('Hapus token',"localStorage.removeItem(TK);gist()")}${back()}`)}
+async function api(path,opt={}){const tk=$('#tk').value.trim();if(!tk)throw Error('Isi token dulu');localStorage.setItem(TK,tk);localStorage.setItem(GI,$('#gi').value.trim());const r=await fetch('https://api.github.com/gists'+path,{...opt,headers:{Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'}});if(!r.ok)throw Error('GitHub menolak ('+r.status+')');return r.json()}
+async function push(){try{const id=$('#gi').value.trim(),j=await api(id?'/'+id:'',{method:id?'PATCH':'POST',body:JSON.stringify({description:'Kirana Bubble Merge',public:false,files:{'kirana.json':{content:JSON.stringify(D)}}})});localStorage.setItem(GI,j.id);gist();toast('Progres terunggah ✅')}catch(e){toast(e.message)}}
+async function pull(){try{const id=$('#gi').value.trim();if(!id)throw Error('Isi ID Gist');const f=(await api('/'+id)).files['kirana.json'];D=restore(f.truncated?await(await fetch(f.raw_url)).text():f.content);save();skin();music();toast('Progres diunduh ✅')}catch(e){toast(e.message)}}
+function info(){view(`<h2>ℹ️ Informasi Game</h2><div class="card">Kirana Bubble Merge · Versi ${VER}<br>Dibuat oleh KIRANA CANTIK<br><br>Versi 2: perbaikan macet, gabung berantai, kuis, catatan, sapaan bersuara, sinkron Gist, ekspresi Kirana, Inggris (menu utama).<br>Versi 1: rilis awal.</div>${btn('💬 Kritik & saran WhatsApp',`window.open('https://wa.me/${WAN}?text='+encodeURIComponent('Saran Kirana Bubble Merge v${VER}: '))`)}${back()}`)}
+const set1=settings;
+settings=function(){set1();$$('#app button').forEach(b=>{if(/WhatsApp/.test(b.textContent))b.setAttribute('onclick','info()')});$('#app h2').insertAdjacentHTML('afterend',btn('🌐 '+(D.en?'English':'Indonesia'),"flip('en')"));$('#app').innerHTML=$('#app').innerHTML.replace('Versi 01','Versi '+VER)};
+/* bahasa Inggris untuk label utama */
+const EN={'DAILY CHALLENGE':'TANTANGAN','Kuis Matematika':'Math Quiz','Catatan Kirana':'Kirana Notes','Sapaan':'Greetings','Pengaturan':'Settings','Toko':'Shop','Koleksi':'Collection','Musik':'Music','Efek suara':'Sound effects','Getaran':'Vibration','Hemat baterai':'Battery saver','Lanjut':'Continue','Skor':'Score','Rekor':'Best','Langkah':'Moves','Simpan catatan':'Save note','Mulai':'Start'};delete EN['DAILY CHALLENGE'];
+function tr(){if(!D?.en)return;const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){if(n.parentNode.closest('script,style,textarea,.card input'))continue;let s=n.nodeValue;for(const k in EN)s=s.replace(k,EN[k]);if(s!=n.nodeValue)n.nodeValue=s}}
+new MutationObserver(tr).observe(document.body,{childList:true,subtree:true});
+/* tombol Collection membuka koleksi */
+document.addEventListener('click',e=>{if(/Collection/.test(e.target.textContent)&&e.target.tagName=='BUTTON')shop('col')});
 addEventListener('pointerdown',()=>ac&&ac.resume());
 boot();
 </script></body></html>
